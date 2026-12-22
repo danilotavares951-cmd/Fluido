@@ -1,1 +1,12 @@
-
+{"name":"Gerar APK",
+"on":{"push":{"branches":["main"]},"workflow_dispatch":{}},
+"permissions":{"contents":"read"},
+"jobs":{"apk":{"runs-on":"ubuntu-24.04","timeout-minutes":30,"steps":[
+{"uses":"actions/checkout@v5"},
+{"name":"Extrair o zip","run":"set -e; Z=$(find . -maxdepth 1 -iname '*.zip' | head -n 1); test -n \"$Z\"; unzip -q \"$Z\" -d /tmp/f; S=$(find /tmp/f -name settings.gradle | head -n 1); cp -r \"$(dirname \"$S\")\"/. .; test -f settings.gradle"},
+{"uses":"actions/setup-java@v5","with":{"distribution":"temurin","java-version":"17"}},
+{"uses":"gradle/actions/setup-gradle@v5","with":{"gradle-version":"8.10.2"}},
+{"name":"Compilar","run":"gradle --no-daemon assembleDebug"},
+{"name":"Preparar arquivo","run":"cp app/build/outputs/apk/debug/app-debug.apk fluido.apk"},
+{"uses":"actions/upload-artifact@v6","with":{"name":"fluido-apk","path":"fluido.apk","if-no-files-found":"error"}}
+]}}}
